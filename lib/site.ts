@@ -4,6 +4,7 @@ export const site = {
   description:
     "Software engineer and founder of Vinkas, building software products from Madurai, India.",
   email: "hello@vinothkannan.com",
+  repo: "https://github.com/ai-vinothkannan/ai.vinothkannan.com",
 }
 
 export const timeline = [
