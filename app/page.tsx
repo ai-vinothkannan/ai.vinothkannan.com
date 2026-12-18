@@ -1,6 +1,7 @@
 import { ArrowUpRightIcon, BotIcon, MailIcon } from "lucide-react"
 
 import { Kolam } from "@/components/kolam"
+import { RevealOnScroll } from "@/components/reveal-on-scroll"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
@@ -28,6 +29,7 @@ const heading = "font-heading text-4xl font-semibold tracking-tight sm:text-5xl"
 export default function Page() {
   return (
     <>
+      <RevealOnScroll />
       <div className="bg-floor text-floor-foreground">
         <header className={cn(container, "flex h-16 items-center justify-between")}>
           <a href="/" className="text-lg font-semibold max-sm:sr-only">
@@ -96,13 +98,18 @@ export default function Page() {
 
       <main>
         <section id="work" className={cn(container, "scroll-mt-8 py-20 sm:py-28")}>
-          <h2 className={heading}>Work</h2>
-          <p className="mt-4 max-w-[60ch] text-lg text-pretty text-muted-foreground">
+          <h2 data-reveal className={heading}>
+            Work
+          </h2>
+          <p
+            data-reveal
+            className="mt-4 max-w-[60ch] text-lg text-pretty text-muted-foreground"
+          >
             Over 15 years in software: a first developer job in 2008, nearly
             seven years at Discourse, and Vinkas.
           </p>
           <div className="mt-10 grid gap-5 lg:grid-cols-[1.6fr_1fr]">
-            <Card className="justify-between [--card-spacing:--spacing(7)]">
+            <Card data-reveal className="justify-between [--card-spacing:--spacing(7)]">
               <CardHeader>
                 <CardTitle className="flex flex-wrap items-center gap-3 text-3xl font-semibold">
                   Vinkas
@@ -124,7 +131,7 @@ export default function Page() {
                 </a>
               </CardFooter>
             </Card>
-            <Card className="[--card-spacing:--spacing(7)]">
+            <Card data-reveal className="[--card-spacing:--spacing(7)]">
               <CardHeader>
                 <CardTitle className="text-3xl font-semibold">Discourse</CardTitle>
                 <CardDescription className="text-base">
@@ -151,13 +158,17 @@ export default function Page() {
               "grid gap-10 py-20 sm:py-28 lg:grid-cols-[1fr_1.6fr]"
             )}
           >
-            <h2 className={cn(heading, "lg:sticky lg:top-12 lg:self-start")}>
+            <h2
+              data-reveal
+              className={cn(heading, "lg:sticky lg:top-12 lg:self-start")}
+            >
               Timeline
             </h2>
             <ol className="timeline">
               {timeline.map((item) => (
                 <li
                   key={item.year}
+                  data-reveal
                   className="relative grid gap-x-8 gap-y-1 pb-10 pl-8 last:pb-0 sm:grid-cols-[4.5rem_1fr]"
                 >
                   <span className="text-xl leading-7 font-semibold text-primary tabular-nums">
@@ -180,7 +191,7 @@ export default function Page() {
             "grid scroll-mt-0 gap-12 py-20 sm:py-28 lg:grid-cols-[1fr_1.6fr]"
           )}
         >
-          <div>
+          <div data-reveal>
             <h2 className={heading}>Contact</h2>
             <p className="mt-4 text-lg text-muted-foreground">
               Email me, or find me on any of these.
@@ -194,7 +205,7 @@ export default function Page() {
           </div>
           <ul className="grid sm:grid-cols-2 sm:gap-x-10">
             {profiles.map((profile) => (
-              <li key={profile.name}>
+              <li key={profile.name} data-reveal>
                 <a
                   href={profile.href}
                   className="group flex items-center justify-between gap-4 py-4"
