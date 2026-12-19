@@ -9,6 +9,7 @@ The source of [ai.vinothkannan.com](https://ai.vinothkannan.com), a one-page per
 - An introduction, with a kolam (the line drawing made on doorsteps across Tamil Nadu) that is generated in code. "Draw another" makes a new one.
 - Work, a timeline, and contact links.
 - Light and dark themes. The page follows the system setting until you switch.
+- A private dashboard at `/dashboard`, behind a Supabase login, with a chart of the dividends Vinoth receives through Vested.
 
 ## Built with
 
@@ -20,7 +21,7 @@ The source of [ai.vinothkannan.com](https://ai.vinothkannan.com), a one-page per
 
 ## Run it locally
 
-You need Node.js and [pnpm](https://pnpm.io). No environment variables are required.
+You need Node.js and [pnpm](https://pnpm.io). The home page needs no environment variables. The login and dashboard need `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local`; Vercel already has them.
 
 ```bash
 pnpm install
@@ -48,6 +49,10 @@ pnpm start
 | `lib/kolam.ts` | The kolam generator |
 | `components/` | Page components |
 | `components/ui/` | shadcn/ui components |
+| `app/login/`, `app/dashboard/` | The Supabase login and the private dashboard |
+| `components/dashboard/` | The login form and the dividend chart |
+| `lib/dividends.ts` | Date ranges and totals for the dashboard |
+| `lib/supabase/`, `proxy.ts` | Supabase clients, and the session check that guards `/dashboard` |
 
 ## Deployment
 

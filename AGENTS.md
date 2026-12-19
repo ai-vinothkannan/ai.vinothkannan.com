@@ -37,6 +37,13 @@ There are no automated tests: `pnpm test` is a placeholder that always fails. `p
 - Add `data-reveal` to an element to fade it in on scroll. Content must stay visible without JavaScript and with reduced motion; `globals.css` handles both.
 - Kolams come from a seed. Keep the first one fixed (`initialSeed`) so that the server and browser render the same drawing.
 
+## Private dashboard
+
+- `/dashboard` needs a Supabase login. `proxy.ts` only runs on `/dashboard` and `/login`, so the home page stays static.
+- Data is in Supabase project `pegosydhvviumodejacn`. Row level security lets a signed-in user read `vested_dividends` only if their email is in `dashboard_members`. Add people there by hand; never add a public read policy.
+- `vested_dividends` is filled from Vested's dividend emails by a daily scheduled task, not by this site.
+- Dates on the dashboard are India time (`lib/dividends.ts`).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
