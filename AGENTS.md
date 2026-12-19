@@ -43,6 +43,7 @@ There are no automated tests: `pnpm test` is a placeholder that always fails. `p
 - Data is in Supabase project `pegosydhvviumodejacn`. Row level security lets a signed-in user read `vested_dividends` only if their email is in `dashboard_members`. Add people there by hand; never add a public read policy.
 - `vested_dividends` is filled from Vested's dividend emails by a daily scheduled task, not by this site.
 - Dates on the dashboard are India time (`lib/dividends.ts`).
+- The sign-in action is guarded by Vercel BotID: `instrumentation-client.ts` lists `POST /login` and `app/login/actions.ts` calls `checkBotId()`. If you move or add a protected request, update both. BotID only works on Vercel; locally it always reports a human.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
