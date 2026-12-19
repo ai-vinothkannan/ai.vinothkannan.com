@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Anek_Latin } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
+import { SpeedInsights } from "@vercel/speed-insights/next"
 
 import { ThemeProvider } from "@/components/theme-provider"
 import { site } from "@/lib/site"
@@ -39,6 +40,7 @@ export default function RootLayout({
       <body>
         <ThemeProvider>{children}</ThemeProvider>
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   )
