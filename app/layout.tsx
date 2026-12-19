@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Anek_Latin } from "next/font/google"
+import { Analytics } from "@vercel/analytics/next"
 
 import { ThemeProvider } from "@/components/theme-provider"
 import { site } from "@/lib/site"
@@ -37,6 +38,7 @@ export default function RootLayout({
     <html lang="en" className={anek.variable} suppressHydrationWarning>
       <body>
         <ThemeProvider>{children}</ThemeProvider>
+        <Analytics />
       </body>
     </html>
   )
