@@ -2,10 +2,19 @@
 
 import { useState } from "react"
 
-import type { Bucket } from "@/lib/dividends"
+import type { Bucket } from "@/lib/dashboard"
 import { cn } from "@/lib/utils"
 
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" })
+const formats = {
+  USD: new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }),
+  INR: new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }),
+}
+
+/** Axis labels: ₹1.5L, ₹40K and so on, so they fit beside the chart. */
+const compact = {
+  USD: new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact" }),
+  INR: new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", notation: "compact" }),
+}
 
 /** A round axis maximum with about four gridlines. */
 function niceScale(max: number) {
@@ -16,7 +25,25 @@ function niceScale(max: number) {
   return { top: Math.ceil(max / step) * step, step }
 }
 
-export function DividendChart({ buckets, unit }: { buckets: Bucket[]; unit: "day" | "month" }) {
+export function BarChart({
+  buckets,
+  unit,
+  currency,
+  noun,
+  caption,
+  barClassName = "bg-dividend",
+}: {
+  buckets: Bucket[]
+  unit: "day" | "month"
+  currency: keyof typeof formats
+  /** What one entry is called, singular and plural, such as ["payout", "payouts"]. */
+  noun: [string, string]
+  caption: string
+  barClassName?: string
+}) {
+  const money = formats[currency]
+  const axis = currency === "USD" ? money : compact[currency]
+  const count = (n: number) => `${n} ${n === 1 ? noun[0] : noun[1]}`
   const [active, setActive] = useState<number | null>(null)
   const max = Math.max(0, ...buckets.map((b) => b.total))
   const { top, step } = niceScale(max)
@@ -38,7 +65,7 @@ export function DividendChart({ buckets, unit }: { buckets: Bucket[]; unit: "day
               className="absolute right-0"
               style={{ bottom: `${(t / top) * 100}%`, transform: "translateY(50%)" }}
             >
-              {usd.format(t)}
+              {axis.format(t)}
             </span>
           ))}
         </div>
@@ -61,7 +88,7 @@ export function DividendChart({ buckets, unit }: { buckets: Bucket[]; unit: "day
                 <button
                   key={b.key}
                   type="button"
-                  aria-label={`${b.detail}: ${usd.format(b.total)} from ${b.count} ${b.count === 1 ? "payout" : "payouts"}`}
+                  aria-label={`${b.detail}: ${money.format(b.total)} from ${count(b.count)}`}
                   className="group relative flex h-full min-w-0 flex-1 items-end justify-center outline-none"
                   onMouseEnter={() => setActive(i)}
                   onFocus={() => setActive(i)}
@@ -70,9 +97,10 @@ export function DividendChart({ buckets, unit }: { buckets: Bucket[]; unit: "day
                   <span
                     aria-hidden
                     className={cn(
-                      "block w-full max-w-10 rounded-t-[4px] bg-dividend transition-opacity",
+                      "block w-full max-w-10 rounded-t-[4px] transition-opacity",
+                      barClassName,
                       active !== null && active !== i && "opacity-45",
-                      "group-focus-visible:ring-3 group-focus-visible:ring-ring/50"
+                      "group-focus-visible:ring-3 group-focus-visible:ring-ring/50",
                     )}
                     style={{ height: b.total > 0 ? `max(2px, ${(b.total / top) * 100}%)` : 0 }}
                   />
@@ -90,10 +118,8 @@ export function DividendChart({ buckets, unit }: { buckets: Bucket[]; unit: "day
                 }}
               >
                 <div className="text-muted-foreground">{current.detail}</div>
-                <div className="mt-0.5 text-sm font-semibold tabular-nums">{usd.format(current.total)}</div>
-                <div className="text-muted-foreground">
-                  {current.count} {current.count === 1 ? "payout" : "payouts"}
-                </div>
+                <div className="mt-0.5 text-sm font-semibold tabular-nums">{money.format(current.total)}</div>
+                <div className="text-muted-foreground">{count(current.count)}</div>
               </div>
             )}
           </div>
@@ -106,7 +132,7 @@ export function DividendChart({ buckets, unit }: { buckets: Bucket[]; unit: "day
                 className={cn(
                   "min-w-0 flex-1 overflow-visible text-center whitespace-nowrap",
                   // On phones, keep every other label so they don't touch.
-                  (i / labelEvery) % 2 === 1 && "max-sm:invisible"
+                  (i / labelEvery) % 2 === 1 && "max-sm:invisible",
                 )}
               >
                 {i % labelEvery === 0 ? b.label : ""}
@@ -115,9 +141,7 @@ export function DividendChart({ buckets, unit }: { buckets: Bucket[]; unit: "day
           </div>
         </div>
       </div>
-      <figcaption className="sr-only">
-        Dividends received per {unit}, in US dollars, before withholding tax.
-      </figcaption>
+      <figcaption className="sr-only">{caption}</figcaption>
     </figure>
   )
 }
