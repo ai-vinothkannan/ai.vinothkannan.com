@@ -6,6 +6,7 @@ import { formatDate, today } from "@/lib/dashboard"
 import { usd } from "@/lib/dividends"
 import { toTrade, totals, tradeColumns, tradeDate } from "@/lib/stocks"
 import { getViewer } from "@/lib/supabase/viewer"
+import { orderLabel, toOrder } from "@/lib/vested-orders"
 import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = { title: { absolute: "Dashboard" } }
@@ -40,7 +41,7 @@ export default async function DashboardPage() {
   const now = today()
   const yearStart = `${now.slice(0, 4)}-01-01`
 
-  const [dividends, payments, trades] = await Promise.all([
+  const [dividends, payments, trades, orders] = await Promise.all([
     supabase
       .from("vested_dividends")
       .select("ticker, amount_usd, payout_date")
@@ -54,6 +55,12 @@ export default async function DashboardPage() {
     supabase
       .from("stock_trades")
       .select(tradeColumns)
+      .gte("executed_at", `${yearStart}T00:00:00+05:30`)
+      .order("executed_at", { ascending: false }),
+    supabase
+      .from("vested_orders")
+      .select("id, instrument_type, name, ticker, quantity, amount_usd, price_per_share_usd, executed_at")
+      .eq("order_type", "BUY")
       .gte("executed_at", `${yearStart}T00:00:00+05:30`)
       .order("executed_at", { ascending: false }),
   ])
@@ -70,6 +77,10 @@ export default async function DashboardPage() {
   const tradeRows = (trades.data ?? []).map(toTrade)
   const tradeTotals = totals(tradeRows)
   const lastTrade = tradeRows[0]
+
+  const orderRows = (orders.data ?? []).map(toOrder)
+  const orderTotal = orderRows.reduce((sum, r) => sum + r.amount_usd, 0)
+  const lastOrder = orderRows[0]
 
   return (
     <>
@@ -143,6 +154,39 @@ export default async function DashboardPage() {
             </>
           )}
           <OpenLink href="/dashboard/stocks/trades">Open stock trades</OpenLink>
+        </section>
+
+        <section aria-labelledby="overview-us-stocks" className={card}>
+          <h2 id="overview-us-stocks" className="font-heading text-lg font-medium">
+            US stock buys
+          </h2>
+          <p className="text-sm text-muted-foreground">Stocks, ETFs and vests on Vested, in US dollars</p>
+          {orders.error ? (
+            <p role="alert" className="mt-4 text-sm text-destructive">
+              The buy orders couldn&apos;t be loaded.
+            </p>
+          ) : (
+            <>
+              <dl className="mt-4 flex gap-8">
+                <Stat label="Invested" value={usd.format(orderTotal)} />
+                <Stat label="Orders" value={orderRows.length} />
+              </dl>
+              <p className="mt-4 text-sm text-muted-foreground">
+                {lastOrder ? (
+                  <>
+                    Latest:{" "}
+                    <span className="font-medium text-foreground">
+                      {orderLabel(lastOrder)} {usd.format(lastOrder.amount_usd)}
+                    </span>{" "}
+                    on {formatDate(tradeDate(lastOrder.executed_at))}
+                  </>
+                ) : (
+                  "No buy orders this year yet."
+                )}
+              </p>
+            </>
+          )}
+          <OpenLink href="/dashboard/stocks/vested">Open US stock buys</OpenLink>
         </section>
 
         <section aria-labelledby="overview-cards" className={card}>
