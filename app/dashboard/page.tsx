@@ -4,6 +4,7 @@ import { ArrowRightIcon } from "lucide-react"
 import { byCard, type CardPayment, dueLabel, inr } from "@/lib/credit-cards"
 import { formatDate, today } from "@/lib/dashboard"
 import { usd } from "@/lib/dividends"
+import { toTrade, totals, tradeColumns, tradeDate } from "@/lib/stocks"
 import { getViewer } from "@/lib/supabase/viewer"
 import { cn } from "@/lib/utils"
 
@@ -39,7 +40,7 @@ export default async function DashboardPage() {
   const now = today()
   const yearStart = `${now.slice(0, 4)}-01-01`
 
-  const [dividends, payments] = await Promise.all([
+  const [dividends, payments, trades] = await Promise.all([
     supabase
       .from("vested_dividends")
       .select("ticker, amount_usd, payout_date")
@@ -50,6 +51,11 @@ export default async function DashboardPage() {
       .from("credit_card_payments")
       .select("id, card_name, issuer, amount, currency, paid_on, due_date")
       .order("paid_on", { ascending: true }),
+    supabase
+      .from("stock_trades")
+      .select(tradeColumns)
+      .gte("executed_at", `${yearStart}T00:00:00+05:30`)
+      .order("executed_at", { ascending: false }),
   ])
 
   const divRows = (dividends.data ?? []).map((r) => ({ ...r, amount_usd: Number(r.amount_usd) }))
@@ -60,6 +66,10 @@ export default async function DashboardPage() {
   const cards = byCard(payRows)
   const payYear = payRows.filter((r) => r.paid_on >= yearStart && r.paid_on <= now)
   const payTotal = payYear.reduce((sum, r) => sum + r.amount, 0)
+
+  const tradeRows = (trades.data ?? []).map(toTrade)
+  const tradeTotals = totals(tradeRows)
+  const lastTrade = tradeRows[0]
 
   return (
     <>
@@ -98,6 +108,41 @@ export default async function DashboardPage() {
             </>
           )}
           <OpenLink href="/dashboard/dividends/vested">Open dividends</OpenLink>
+        </section>
+
+        <section aria-labelledby="overview-stocks" className={card}>
+          <h2 id="overview-stocks" className="font-heading text-lg font-medium">
+            Stock trades
+          </h2>
+          <p className="text-sm text-muted-foreground">Indian stocks on Groww, in rupees</p>
+          {trades.error ? (
+            <p role="alert" className="mt-4 text-sm text-destructive">
+              The trades couldn&apos;t be loaded.
+            </p>
+          ) : (
+            <>
+              <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+                <Stat label="Sold" value={inr.format(tradeTotals.sold)} />
+                <Stat label="Bought" value={inr.format(tradeTotals.bought)} />
+                <Stat label="Trades" value={tradeRows.length} />
+              </dl>
+              <p className="mt-4 text-sm text-muted-foreground">
+                {lastTrade ? (
+                  <>
+                    Latest:{" "}
+                    <span className="font-medium text-foreground">
+                      {lastTrade.trade_type === "SELL" ? "Sold" : "Bought"} {lastTrade.symbol}{" "}
+                      {inr.format(lastTrade.value_inr)}
+                    </span>{" "}
+                    on {formatDate(tradeDate(lastTrade.executed_at))}
+                  </>
+                ) : (
+                  "No trades this year yet."
+                )}
+              </p>
+            </>
+          )}
+          <OpenLink href="/dashboard/stocks/trades">Open stock trades</OpenLink>
         </section>
 
         <section aria-labelledby="overview-cards" className={card}>

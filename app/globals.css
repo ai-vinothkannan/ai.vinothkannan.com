@@ -13,6 +13,7 @@
     --color-kumkum: var(--kumkum);
     --color-dividend: var(--dividend);
     --color-payment: var(--payment);
+    --color-trade: var(--trade);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -92,6 +93,7 @@
     --kumkum: oklch(0.72 0.16 10);
     --dividend: oklch(0.6 0.17 10);
     --payment: oklch(0.48 0.08 175);
+    --trade: oklch(0.52 0.14 255);
 }
 
 .dark {
@@ -129,6 +131,7 @@
     --floor: oklch(0.25 0.045 175);
     --dividend: oklch(0.72 0.16 10);
     --payment: oklch(0.74 0.09 175);
+    --trade: oklch(0.72 0.12 255);
 }
 
 @layer base {

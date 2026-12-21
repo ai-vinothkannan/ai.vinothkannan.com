@@ -40,10 +40,10 @@ There are no automated tests: `pnpm test` is a placeholder that always fails. `p
 ## Private dashboard
 
 - Everything under `/dashboard` needs a Supabase login. `proxy.ts` only runs on `/dashboard/*` and `/login`, so the home page stays static.
-- Pages: `/dashboard` is an overview with one card per area; `/dashboard/dividends/vested` and `/dashboard/credit-card/payments` hold the details. Add a new area as its own page, link it in `components/dashboard/dashboard-nav.tsx`, and add a card for it to the overview.
+- Pages: `/dashboard` is an overview with one card per area; `/dashboard/dividends/vested`, `/dashboard/stocks/trades` and `/dashboard/credit-card/payments` hold the details. Add a new area as its own page, link it in `components/dashboard/dashboard-nav.tsx`, and add a card for it to the overview.
 - `app/dashboard/layout.tsx` draws the header and tabs and shows "No access" to signed-in people who aren't members. `getViewer()` in `lib/supabase/viewer.ts` does the login and membership check once per request; pages call it for their Supabase client.
-- Data is in Supabase project `pegosydhvviumodejacn`. Row level security lets a signed-in user read `vested_dividends` and `credit_card_payments` only if their email is in `dashboard_members`. Add people there by hand; never add a public read policy.
-- `vested_dividends` is filled from Vested's dividend emails by a daily scheduled task. `credit_card_payments` rows are added by AI agents when Vinoth reports a payment. Neither is written by this site.
+- Data is in Supabase project `pegosydhvviumodejacn`. Row level security lets a signed-in user read `vested_dividends`, `stock_trades` and `credit_card_payments` only if their email is in `dashboard_members`. Add people there by hand; never add a public read policy.
+- `vested_dividends` is filled from Vested's dividend emails by a daily scheduled task. `credit_card_payments` rows are added by AI agents when Vinoth reports a payment. `stock_trades` rows come from Groww order history exports that Vinoth uploads; they are unique on exchange and exchange order ID, so overlapping exports can be re-imported safely. Neither is written by this site.
 - A card's next due date is its latest recorded due date plus one month (`lib/credit-cards.ts`).
 - Dates on the dashboard are India time (`lib/dashboard.ts`).
 - The sign-in action is guarded by Vercel BotID: `instrumentation-client.ts` lists `POST /login` and `app/login/actions.ts` calls `checkBotId()`. If you move or add a protected request, update both. BotID only works on Vercel; locally it always reports a human.

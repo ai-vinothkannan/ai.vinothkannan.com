@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 export const dashboardLinks = [
   { href: "/dashboard", label: "Overview" },
   { href: "/dashboard/dividends/vested", label: "Dividends" },
+  { href: "/dashboard/stocks/trades", label: "Stocks" },
   { href: "/dashboard/credit-card/payments", label: "Credit cards" },
 ]
 
