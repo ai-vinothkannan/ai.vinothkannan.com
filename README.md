@@ -9,7 +9,7 @@ The source of [ai.vinothkannan.com](https://ai.vinothkannan.com), a one-page per
 - An introduction, with a kolam (the line drawing made on doorsteps across Tamil Nadu) that is generated in code. "Draw another" makes a new one.
 - Work, a timeline, and contact links.
 - Light and dark themes. The page follows the system setting until you switch.
-- A private dashboard at `/dashboard`, behind a Supabase login: an overview, the dividends Vinoth receives through Vested, and his credit card bill payments with their next due dates.
+- A private dashboard at `/dashboard`, behind a Supabase login: an overview, the dividends Vinoth receives through Vested, his credit card spending, and his credit card bill payments with their next due dates.
 
 ## Built with
 
@@ -51,7 +51,7 @@ pnpm start
 | `components/ui/` | shadcn/ui components |
 | `app/login/`, `app/dashboard/` | The Supabase login and the private dashboard |
 | `components/dashboard/` | The login form, the dashboard tabs and the bar chart |
-| `lib/dashboard.ts`, `lib/dividends.ts`, `lib/credit-cards.ts` | Date ranges, totals and due dates for the dashboard |
+| `lib/dashboard.ts`, `lib/dividends.ts`, `lib/credit-cards.ts`, `lib/card-transactions.ts` | Date ranges, totals and due dates for the dashboard |
 | `lib/supabase/`, `proxy.ts` | Supabase clients, and the session check that guards `/dashboard` |
 
 ## Deployment

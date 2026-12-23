@@ -5,15 +5,26 @@ import { useState } from "react"
 import type { Bucket } from "@/lib/dashboard"
 import { cn } from "@/lib/utils"
 
-const formats = {
-  USD: new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }),
-  INR: new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }),
+/** Amounts in the tooltip. Rupees are whole, since paise only add clutter here. */
+function moneyFormat(currency: string) {
+  return currency === "INR"
+    ? new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 0 })
+    : currencyFormat(currency)
 }
 
 /** Axis labels: ₹1.5L, ₹40K and so on, so they fit beside the chart. */
-const compact = {
-  USD: new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact" }),
-  INR: new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", notation: "compact" }),
+function axisFormat(currency: string) {
+  return currency === "USD" ? currencyFormat(currency) : currencyFormat(currency, "compact")
+}
+
+function currencyFormat(currency: string, notation?: "compact") {
+  const locale = currency === "INR" ? "en-IN" : "en-US"
+  try {
+    return new Intl.NumberFormat(locale, { style: "currency", currency, notation })
+  } catch {
+    // Not a currency code that Intl accepts: show plain numbers.
+    return new Intl.NumberFormat(locale, { notation, maximumFractionDigits: 2 })
+  }
 }
 
 /** A round axis maximum with about four gridlines. */
@@ -35,14 +46,15 @@ export function BarChart({
 }: {
   buckets: Bucket[]
   unit: "day" | "month"
-  currency: keyof typeof formats
+  /** A currency code, such as INR. */
+  currency: string
   /** What one entry is called, singular and plural, such as ["payout", "payouts"]. */
   noun: [string, string]
   caption: string
   barClassName?: string
 }) {
-  const money = formats[currency]
-  const axis = currency === "USD" ? money : compact[currency]
+  const money = moneyFormat(currency)
+  const axis = axisFormat(currency)
   const count = (n: number) => `${n} ${n === 1 ? noun[0] : noun[1]}`
   const [active, setActive] = useState<number | null>(null)
   const max = Math.max(0, ...buckets.map((b) => b.total))

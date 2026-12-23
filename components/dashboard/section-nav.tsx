@@ -5,16 +5,11 @@ import { usePathname } from "next/navigation"
 
 import { cn } from "@/lib/utils"
 
-const links = [
-  { href: "/dashboard/stocks/trades", label: "India · Groww" },
-  { href: "/dashboard/stocks/vested", label: "US · Vested" },
-]
-
-/** Switches between the Indian and US stock pages. */
-export function StocksNav() {
+/** Switches between the pages of one dashboard tab, such as Indian and US stocks. */
+export function SectionNav({ label, links }: { label: string; links: { href: string; label: string }[] }) {
   const pathname = usePathname()
   return (
-    <nav aria-label="Stock markets" className="mb-6 inline-flex rounded-lg bg-muted p-1 text-sm">
+    <nav aria-label={label} className="mb-6 inline-flex rounded-lg bg-muted p-1 text-sm">
       {links.map((link) => {
         const active = pathname.startsWith(link.href)
         return (

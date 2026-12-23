@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { ArrowRightIcon } from "lucide-react"
 
+import { byCurrency, fetchTransactions, money } from "@/lib/card-transactions"
 import { byCard, type CardPayment, dueLabel, inr } from "@/lib/credit-cards"
 import { formatDate, today } from "@/lib/dashboard"
 import { usd } from "@/lib/dividends"
@@ -41,7 +42,7 @@ export default async function DashboardPage() {
   const now = today()
   const yearStart = `${now.slice(0, 4)}-01-01`
 
-  const [dividends, payments, trades, orders] = await Promise.all([
+  const [dividends, payments, trades, orders, spending] = await Promise.all([
     supabase
       .from("vested_dividends")
       .select("ticker, amount_usd, payout_date")
@@ -63,6 +64,7 @@ export default async function DashboardPage() {
       .eq("order_type", "BUY")
       .gte("executed_at", `${yearStart}T00:00:00+05:30`)
       .order("executed_at", { ascending: false }),
+    fetchTransactions(supabase, { start: yearStart, end: now }),
   ])
 
   const divRows = (dividends.data ?? []).map((r) => ({ ...r, amount_usd: Number(r.amount_usd) }))
@@ -81,6 +83,9 @@ export default async function DashboardPage() {
   const orderRows = (orders.data ?? []).map(toOrder)
   const orderTotal = orderRows.reduce((sum, r) => sum + r.amount_usd, 0)
   const lastOrder = orderRows[0]
+
+  const spent = byCurrency(spending.rows)
+  const lastPurchase = spending.rows[0]
 
   return (
     <>
@@ -187,6 +192,49 @@ export default async function DashboardPage() {
             </>
           )}
           <OpenLink href="/dashboard/stocks/vested">Open US stock buys</OpenLink>
+        </section>
+
+        <section aria-labelledby="overview-spending" className={card}>
+          <h2 id="overview-spending" className="font-heading text-lg font-medium">
+            Card spending
+          </h2>
+          <p className="text-sm text-muted-foreground">Credit card purchases, from the banks&apos; emails</p>
+          {spending.error ? (
+            <p role="alert" className="mt-4 text-sm text-destructive">
+              The card spending couldn&apos;t be loaded.
+            </p>
+          ) : (
+            <>
+              <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+                {spent.length > 0 ? (
+                  spent.map((c) => (
+                    <Stat
+                      key={c.currency}
+                      label={spent.length > 1 ? `Spent in ${c.currency}` : "Spent"}
+                      value={money(c.total, c.currency)}
+                    />
+                  ))
+                ) : (
+                  <Stat label="Spent" value={money(0, "INR")} />
+                )}
+                <Stat label="Purchases" value={spending.rows.length} />
+              </dl>
+              <p className="mt-4 text-sm text-muted-foreground">
+                {lastPurchase ? (
+                  <>
+                    Latest:{" "}
+                    <span className="font-medium text-foreground">
+                      {lastPurchase.merchant} {money(lastPurchase.amount, lastPurchase.currency)}
+                    </span>{" "}
+                    on {formatDate(lastPurchase.transacted_on)}
+                  </>
+                ) : (
+                  "No purchases this year yet."
+                )}
+              </p>
+            </>
+          )}
+          <OpenLink href="/dashboard/credit-card/spending">Open card spending</OpenLink>
         </section>
 
         <section aria-labelledby="overview-cards" className={card}>
